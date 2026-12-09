@@ -1,0 +1,44 @@
+name: Bug report
+description: The scanner, rhyme module or corpus scripts do something wrong or crash.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If the scanner gives a scansion you disagree with, check first whether it raised a flag
+        for that syllable. A flagged case is the scanner saying "a human decides"; that belongs
+        in an **annotation question**, not a bug report. Final-schwa exceptions such as `ছোট`
+        are a known limitation (see the README).
+  - type: textarea
+    id: input
+    attributes:
+      label: Input
+      description: The exact line or word, copied as text (not a screenshot), and the call you made.
+      placeholder: |
+        from chhanda import scan
+        print(scan("…").summary())
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: The output or the full traceback.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and why
+      description: For a scansion, say which rule or guideline section you are relying on.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Commit hash or release, and Python version.
+      placeholder: "main @ abc1234, Python 3.12"
+    validations:
+      required: true
