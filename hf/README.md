@@ -95,17 +95,17 @@ hear. Structure is annotated; matra is computed.
 ## Flags
 
 The scanner marks what it is unsure about instead of guessing. Counts across the
-303 pilot lines:
+316 pilot lines (recomputed with the current scanner, 9 Dec 2026):
 
 | Flag | Lines | Meaning |
 | --- | --- | --- |
-| `conjunct_split` | 171 | a written cluster divided across a syllable boundary |
-| `schwa_medial_uncertain` | 161 | inherent vowel before another inherent vowel — variable, partly dialectal |
-| `phala_kept_in_onset` | 74 | r-phala held in the onset: `আক্রমণ` is a-kro-mon |
-| `final_schwa_kept_after_conjunct` | 67 | `শব্দ` stays shob-do rather than becoming shobd |
+| `conjunct_split` | 131 | a written cluster divided across a syllable boundary |
+| `schwa_medial_uncertain` | 121 | inherent vowel before another inherent vowel — variable, partly dialectal |
+| `phala_kept_in_onset` | 67 | r-phala held in the onset: `আক্রমণ` is a-kro-mon |
+| `final_schwa_kept_after_conjunct` | 59 | `শব্দ` stays shob-do rather than becoming shobd |
 | `y_phala_gemination_check` | 30 | y-phala may geminate; a human decides |
 
-Per poet the review rate barely moves — 76% for Jibanananda, 74% for Tagore — so
+Per poet the review rate barely moves — 81% for Jibanananda, 79% for Tagore — so
 the rules are not simply falling over on modern verse.
 
 ## Known limitations
@@ -164,8 +164,9 @@ the result under the same licence.
 
 ## Source, rights and attribution
 
-Poems are by **Rabindranath Tagore** (died 1941), in the public domain in
-Bangladesh and India (life + 60) and in the United States.
+Poems are by **Rabindranath Tagore** (died 1941) and **Jibanananda Das** (died
+1954), both in the public domain in Bangladesh and India (life + 60). The Tagore
+poems are also in the public domain in the United States.
 
 Transcriptions come from **[Bengali Wikisource](https://bn.wikisource.org)**, and
 each poem record keeps its page URL, **revision id** and retrieval date, so any
