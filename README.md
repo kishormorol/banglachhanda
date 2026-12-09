@@ -156,7 +156,9 @@ which is not enough here. A test says so, so adding him means deleting it.
 
 ## Citing this work
 
-This dataset and code are released under **CC BY-SA 4.0**, which *requires
+The code (`chhanda/`, `tests/` and the scripts in `corpus/`) is under the **MIT
+licence** ([LICENSE](LICENSE)). The corpus data, the annotation guideline and the
+dataset card are under **CC BY-SA 4.0** ([LICENSE-DATA](LICENSE-DATA)), which *requires
 attribution*. If you use the scanner, the guideline or any part of the corpus in
 research or in a derived resource, cite it:
 

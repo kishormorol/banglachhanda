@@ -1,0 +1,16 @@
+Corpus data, annotation guideline and dataset card
+
+Copyright (c) 2026 Md Kishor Morol
+
+The following are licensed under the Creative Commons Attribution-ShareAlike 4.0
+International licence (CC BY-SA 4.0), https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+  - corpus/*.jsonl (poems.jsonl, pilot.jsonl and any other data files)
+  - docs/ (the annotation guideline)
+  - hf/README.md (the dataset card)
+
+The transcriptions come from Bengali Wikisource under CC BY-SA, which this licence
+carries forward. The poems themselves are in the public domain.
+
+The code (chhanda/, tests/ and the Python scripts in corpus/) is under the MIT
+licence; see LICENSE.
