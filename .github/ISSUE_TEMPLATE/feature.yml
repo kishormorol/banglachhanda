@@ -1,0 +1,33 @@
+name: Feature request
+description: Propose new behaviour for the scanner, the corpus tools or the docs.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Who needs it, and what can they not do today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose
+      description: Which files change, and how. Rough is fine.
+    validations:
+      required: true
+  - type: checkboxes
+    id: design
+    attributes:
+      label: Fits the design
+      options:
+        - label: It does not store matra in annotation records (structure is annotated; matra is computed)
+          required: true
+        - label: Where it meets an uncertain case, it flags it rather than deciding quietly
+          required: true
+  - type: textarea
+    id: testing
+    attributes:
+      label: How it would be tested
+    validations:
+      required: false

@@ -123,11 +123,13 @@ off, doing so would be inventing ground truth.
 ## Running it
 
 ```
-python3 -m venv .venv && .venv/bin/pip install pytest
+python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/python -m pytest -q
 ```
 
 Requires Python 3.10+ (uses `X | None` annotations). No runtime dependencies.
+
+Contributing: read [CONTRIBUTING.md](CONTRIBUTING.md), the [AI policy](AI_POLICY.md) and the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Corpus
 

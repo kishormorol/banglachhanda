@@ -1,0 +1,48 @@
+name: Annotation question
+description: A line the guideline does not settle, a disagreement with a pre-filled record, or a proposed guideline change.
+labels: ["annotation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Questions here feed the guideline's revision, so be specific: one line, one question.
+        The guideline is `docs/annotation-guide-v0.1.html`; its §6 lists the hard cases.
+  - type: input
+    id: record
+    attributes:
+      label: Record
+      description: "poem_id and line_no from corpus/pilot.jsonl, if the line is in the pilot."
+      placeholder: "কণিকা-অধিকার, line 1"
+  - type: textarea
+    id: line
+    attributes:
+      label: The line
+      description: Copied exactly as printed, as text.
+    validations:
+      required: true
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Which layer
+      options:
+        - L0 text and register (sadhu / chalit)
+        - L1 syllabification
+        - L2 open / closed
+        - L3 word and foot boundaries
+        - L4 meter class
+        - Something the guideline does not cover
+    validations:
+      required: true
+  - type: input
+    id: hardcase
+    attributes:
+      label: Guideline hard case or flag
+      description: The §6 hard case number or the scanner flag involved, if any.
+      placeholder: "hard case 3, y_phala_gemination_check"
+  - type: textarea
+    id: reading
+    attributes:
+      label: Your reading, and the reason for it
+      description: Cite a source (authority, edition, page) where you can. Do not paste a language model's scansion as your reading; see AI_POLICY.md.
+    validations:
+      required: true
