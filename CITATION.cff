@@ -21,9 +21,10 @@ abstract: >-
   A rule-based scanner for Bangla verse and a pilot corpus for chhanda
   annotation. The scanner derives syllable structure, matra counts and foot
   divisions under akkharbritta, matrabritta and svarabritta, flagging the cases
-  where the rules are genuinely uncertain rather than guessing. The corpus is 81
-  public-domain Tagore poems from Bengali Wikisource with per-poem provenance,
-  and a 303-line pilot of pre-filled annotation records. The pilot's labels are
+  where the rules are genuinely uncertain rather than guessing. The corpus is 153
+  public-domain poems by Rabindranath Tagore and Jibanananda Das from Bengali
+  Wikisource with per-poem provenance, and a 316-line pilot of pre-filled
+  annotation records. The pilot's labels are
   machine-produced and have not been checked by a human.
 keywords:
   - Bangla
