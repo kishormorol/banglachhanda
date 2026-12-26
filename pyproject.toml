@@ -25,6 +25,9 @@ classifiers = [
 # standard library.
 dependencies = []
 
+[project.scripts]
+chhanda = "chhanda.__main__:main"
+
 [project.optional-dependencies]
 dev = ["pytest>=7"]
 
