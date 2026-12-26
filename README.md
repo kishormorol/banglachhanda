@@ -44,6 +44,7 @@ plausibly go either way, the scanner sets a flag and carries on rather than gues
 | `conjunct_split` | a written cluster divided across a syllable boundary |
 | `phala_kept_in_onset` | r-phala held in the onset: `আক্রমণ` is a-kro-mon |
 | `y_phala_gemination_check` | y-phala may geminate; guideline hard case 3 says a human decides |
+| `visarga_check` | visarga (ঃ) needs case-by-case review under guideline hard case 5 |
 | `stranded_onset` | consonants with no syllable to attach to — usually malformed input |
 
 `scan(line).needs_review` is true when anything is flagged, no foot pattern fits, or

@@ -5,11 +5,22 @@ scansions are deliberately absent: until a prosody specialist signs off on the
 guideline, asserting that a given Tagore line "is" payar would be inventing
 ground truth, which is the one thing this project must not do.
 """
+from chhanda import scan
 from chhanda.syllable import syllabify
 
 
 def shapes(text):
     return [(s.type, s.word_final) for s in syllabify(text)]
+
+
+def test_visarga_flags_only_its_syllable_without_changing_shape():
+    line = "দুঃখ নদী"
+    assert shapes(line) == shapes("দুখ নদী")
+    assert [s.flags for s in syllabify(line)] == [["visarga_check"], [], []]
+    assert "visarga_check" not in scan("দুখ নদী").flags
+    result = scan(line)
+    assert result.fits[0].exact
+    assert result.needs_review
 
 
 def test_shobdo_splits_medial_conjunct():
