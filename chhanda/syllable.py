@@ -19,6 +19,7 @@ from dataclasses import dataclass, field
 
 from .script import (
     INHERENT,
+    VISARGA,
     Unit,
     Word,
     parse_line,
@@ -111,6 +112,8 @@ def syllabify_word(units: list[Unit], word_index: int = 0) -> list[Syllable]:
         else:
             drop, flags = _delete_medial_schwa(units, i)
             keep.append(not drop)
+        if VISARGA in unit.marks:
+            flags.append("visarga_check")
         flags_per_unit.append(flags)
 
     # 2. Build syllables. A unit with a surviving vowel opens a new syllable;
