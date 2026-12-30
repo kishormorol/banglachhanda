@@ -45,6 +45,8 @@ plausibly go either way, the scanner sets a flag and carries on rather than gues
 | `phala_kept_in_onset` | r-phala held in the onset: `আক্রমণ` is a-kro-mon |
 | `y_phala_gemination_check` | y-phala may geminate; guideline hard case 3 says a human decides |
 | `visarga_check` | visarga (ঃ) needs case-by-case review under guideline hard case 5 |
+| `diphthong_foot_check` | a diphthong (ঐ ঔ ৈ ৌ) counted as one syllable in a line whose best fit is missing or not exact; guideline hard case 6 says those lines are the evidence for the opposite rule |
+| `final_schwa_kept_lexicon` | final vowel kept because the word is in the exception lexicon |
 | `stranded_onset` | consonants with no syllable to attach to — usually malformed input |
 
 `scan(line).needs_review` is true when anything is flagged, no foot pattern fits, or
@@ -89,7 +91,11 @@ These are real and should be measured by the pilot rather than patched by guessw
   vowel unless it follows a conjunct. That is right most of the time and wrong for a
   class of common words — `ছোট` is said cho-to, but the scanner gives one closed
   syllable. Fixing this properly needs an exception lexicon, and that lexicon should
-  come out of annotation, not out of intuition. **How often this rule is wrong is a
+  come out of annotation, not out of intuition. The mechanism exists and the lexicon
+  is shipped empty: `chhanda/data/final_schwa_kept.txt` takes one
+  `word<TAB>poem_id<TAB>line_no` entry per line, where the last two fields name the
+  adjudicated record that showed the word. A listed word keeps its final vowel and
+  is flagged `final_schwa_kept_lexicon`. **How often this rule is wrong is a
   headline number for the resource paper.**
 - **The foot patterns are a starting set**, not a complete inventory of Bangla line
   forms. `PATTERNS` in `meters.py` holds payar, four matrabritta feet and one

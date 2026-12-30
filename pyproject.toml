@@ -41,5 +41,9 @@ DOI = "https://doi.org/10.5281/zenodo.22798431"
 # and its data is under a different licence (CC BY-SA 4.0, see LICENSE-DATA).
 packages = ["chhanda"]
 
+[tool.setuptools.package-data]
+# The final-schwa exception lexicon, read at import time.
+chhanda = ["data/*.txt"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
