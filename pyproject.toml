@@ -27,6 +27,7 @@ dependencies = []
 
 [project.scripts]
 chhanda = "chhanda.__main__:main"
+chhanda-correct = "chhanda.correct:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]

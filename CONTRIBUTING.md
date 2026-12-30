@@ -76,6 +76,9 @@ that change under CC BY-SA 4.0.
   `override_reason` or `notes` rather than editing silently. If you think the
   guideline itself is wrong, open an issue with the annotation question
   template.
+- **Correct records with the tool** (`python -m chhanda.correct`, see the
+  README) rather than by hand. It keeps spans, feet and the schema valid and
+  writes your id only on the records you save.
 - **Machine output is not a human check.** Do not set `meter.confirmed` or
   `annotator` on a record you did not check yourself, line by line. See the
   [AI policy](AI_POLICY.md).

@@ -162,8 +162,10 @@ chhanda/rhyme.py      phonological rhyme keys and scheme labelling
 chhanda/scan.py       scan() and to_annotation()
 chhanda/poem.py       scan_poem(): one meter proposal per poem
 chhanda/evaluate.py   score a scanner against annotated records, per layer and per flag
+chhanda/record.py     record validation and the edits an annotator can make
+chhanda/correct.py    the terminal correction tool built on record.py
 corpus/               Wikisource fetcher, pilot builder, Hub sync
-tests/                99 tests
+tests/                169 tests
 ```
 
 No test asserts the "correct" meter of a canonical poem. Until the guideline is signed
@@ -232,6 +234,48 @@ current pilot that gives 1.0 on every layer). Run on
 
 The tests use a small hand-made fixture, `tests/fixtures/synthetic_*.jsonl`: constructed
 lines of a few syllables, not lines of any poem, with scores worked out by hand. It is test data, not gold.
+## Correcting the drafts
+
+`chhanda.correct` is a terminal tool for an annotator to correct the scanner's
+draft records without editing JSON. It needs nothing beyond the install above.
+
+```sh
+python -m chhanda.correct corpus/pilot.jsonl -o my-corrections.jsonl --annotator A2
+```
+
+`--annotator` takes a short id such as `A2`, never a name or e-mail address; the
+tool asks for one if it is left out. It shows one record at a time, those with
+`needs_review` first: the text, the syllables cut at their `span` offsets and
+numbered (`3:শব্/C` is syllable 3, closed; `*` marks a scanner flag), the feet
+(`‖` between them), the flags, and the scanner's proposed meter. Under that it
+shows the matra each meter would give, line and foot by foot, worked out with
+`chhanda.meters` as you edit. That is there to check the feet against and is
+never written to a record.
+
+You change the record with one-line commands; `help` lists them all.
+
+| Command | What it does |
+| --- | --- |
+| `t 3`, `type 3 c` | toggle syllable 3 open/closed, or set it |
+| `m 1 c` | merge syllables 1 and 2 into one closed syllable (you give the type) |
+| `cuts 4`, `s 4 2 c o` | list where syllable 4 can be cut; cut it 2 characters in, closed then open |
+| `feet 5 10` | feet start at syllables 5 and 10; `feet -` for none |
+| `short yes` | a short final foot (অতিপর্ব) |
+| `confirm` | accept the proposed meter |
+| `meter none free verse, no count holds` | override, with the reason; an override without one is refused |
+| `licence yes`, `register chalit`, `note …` | the other annotator fields |
+| `save`, `n`, `p`, `go 12`, `reset`, `q` | save this record, move, undo unsaved edits, quit |
+
+The tool never changes anything on its own. An edit that does not fit (a merge
+across a word or a foot boundary, a cut through a vowel sign, a foot boundary
+outside the line) is refused with the reason, and the scanner's fields
+(`meter.proposed`, `pattern`, `alignment`, `weak`, `needs_review`) are never
+touched. `save` is refused until you have confirmed or overridden the meter and
+the record passes schema validation; it then signs the record with your id and
+rewrites the output file. The output always holds every input record, and a
+record you have not saved is copied from the input byte for byte, so it stays
+exactly as the scanner left it. The input file is never written. To continue
+later, run the same command with `--resume`.
 
 ## Corpus
 
