@@ -161,8 +161,9 @@ chhanda/meters.py     matra values, foot fitting, word-boundary alignment
 chhanda/rhyme.py      phonological rhyme keys and scheme labelling
 chhanda/scan.py       scan() and to_annotation()
 chhanda/poem.py       scan_poem(): one meter proposal per poem
+chhanda/evaluate.py   score a scanner against annotated records, per layer and per flag
 corpus/               Wikisource fetcher, pilot builder, Hub sync
-tests/                74 tests
+tests/                99 tests
 ```
 
 No test asserts the "correct" meter of a canonical poem. Until the guideline is signed
@@ -187,6 +188,50 @@ python -m chhanda --json < lines.txt
 ```
 
 Contributing: read [CONTRIBUTING.md](CONTRIBUTING.md), the [AI policy](AI_POLICY.md) and the [code of conduct](CODE_OF_CONDUCT.md).
+
+## Evaluation
+
+`chhanda.evaluate` scores a scanner against annotated records in the guideline's
+§8 format. **There is nothing real for it to score yet.** No record has been checked
+by a human, so no number from this harness is a result, and none should be quoted.
+It exists so that the first adjudicated records can be scored the day they arrive.
+
+```sh
+python -m chhanda.evaluate gold.jsonl                          # runs to_annotation()
+python -m chhanda.evaluate gold.jsonl --predictions out.jsonl  # scores another system
+python -m chhanda.evaluate gold.jsonl --json
+```
+
+It reports, following guideline §9 where it names a measure:
+
+- **L1 syllabification**: precision, recall and F1 over word-internal syllable
+  boundaries, taken from the `span` offsets. Spaces between words are not counted,
+  since any scanner finds those.
+- **L2 open/closed**: accuracy and Cohen's κ on syllables whose span matches the gold
+  span exactly.
+- **L3 feet**: foot-boundary F1, with each boundary placed at the character offset
+  where its foot starts, so two records that syllabify differently can still be
+  compared. Also agreement on `short_final_foot`.
+- **L4 meter**: accuracy and Cohen's κ against `meter.confirmed`. Records with no
+  confirmed meter are left out and counted. (§9 names Fleiss' κ, which is for three
+  annotators; scanner against gold is two raters.)
+- **Per flag type**: the L1 and L2 scores again, for the syllables carrying each flag,
+  for any flag, and for no flag. If the flags do their job, the errors are in the
+  flagged buckets.
+- **Final-schwa misfires**: word-final syllables the scanner closed on a bare
+  consonant (it deleted the vowel) where the gold record keeps the vowel. This is the
+  headline number from the known limitations above, once there is gold to measure it on.
+
+Every figure is given for all scored records, for adjudicated ones and for the rest,
+as §9 asks. A record counts as adjudicated when it carries `"adjudicated": true`; §8
+does not name that field yet, so it may change. A record with no `annotator` is a
+machine pre-fill and is skipped unless `--include-unchecked` is passed, because
+scoring the scanner against its own pre-fills measures it against itself (on the
+current pilot that gives 1.0 on every layer). Run on
+`corpus/pilot.jsonl`, the harness says it has nothing to score.
+
+The tests use a small hand-made fixture, `tests/fixtures/synthetic_*.jsonl`: constructed
+lines of a few syllables, not lines of any poem, with scores worked out by hand. It is test data, not gold.
 
 ## Corpus
 
