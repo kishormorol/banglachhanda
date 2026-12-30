@@ -42,6 +42,8 @@ def matra(syllable: Syllable, meter: str) -> int:
 
 
 def matra_sequence(syllables: list[Syllable], meter: str) -> list[int]:
+    if meter == SVARABRITTA:
+        return [1] * len(syllables)
     return [matra(s, meter) for s in syllables]
 
 
@@ -108,7 +110,12 @@ def fit_pattern(
     A foot boundary can fall mid-word (guideline hard case 9) but never inside a
     syllable, so a pattern that would need to split one does not fit.
     """
-    values = matra_sequence(syllables, meter)
+    return _fit(syllables, meter, pattern, allow_short_final, matra_sequence(syllables, meter))
+
+
+def _fit(
+    syllables: list[Syllable], meter: str, pattern: tuple[int, ...], allow_short_final: bool, values: list[int]
+) -> FootFit | None:
     feet: list[tuple[int, int]] = []
     i = 0
     for target in pattern:
@@ -149,8 +156,9 @@ def candidate_fits(syllables: list[Syllable], allow_short_final: bool = True) ->
     """
     fits: list[FootFit] = []
     for meter, patterns in PATTERNS.items():
+        values = matra_sequence(syllables, meter)
         for name, pattern in patterns:
-            fit = fit_pattern(syllables, meter, pattern, allow_short_final)
+            fit = _fit(syllables, meter, pattern, allow_short_final, values)
             if fit is not None:
                 fit.pattern_name = name
                 fits.append(fit)
