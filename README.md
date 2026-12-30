@@ -48,6 +48,8 @@ plausibly go either way, the scanner sets a flag and carries on rather than gues
 | `diphthong_foot_check` | a diphthong (ঐ ঔ ৈ ৌ) counted as one syllable in a line whose best fit is missing or not exact; guideline hard case 6 says those lines are the evidence for the opposite rule |
 | `final_schwa_kept_lexicon` | final vowel kept because the word is in the exception lexicon |
 | `stranded_onset` | consonants with no syllable to attach to — usually malformed input |
+| `poem_no_boundary_evidence` | poem-level: the proposed pattern's lines have no internal foot boundary, so word alignment is unknown, not perfect |
+| `poem_meter_tie` | poem-level: another pattern accounts for the poem exactly as well; all-open lines scan alike in every meter (guideline §4) |
 
 `scan(line).needs_review` is true when anything is flagged, no foot pattern fits, or
 the best fit is weakly aligned. Route those lines to a human first; they are where
@@ -63,7 +65,45 @@ tend to break. Candidates rank on it, and a fit below 0.5 is marked `weak`.
 
 Mid-word boundaries stay legal (guideline hard case 9); they just score lower. This
 reranks rather than rejects — the invented line still fits, at 0.67. Rejecting
-non-metrical verse properly needs poem-level consistency, which is open work.
+non-metrical verse needs the whole poem, which is what `scan_poem` is for.
+
+## Poem-level proposals
+
+A poem is usually in one meter, so `scan_poem(lines)` scans every line and asks which
+(meter, pattern) accounts for the most of them. For each pattern:
+
+- **coverage** is the share of lines it fits exactly. A short final foot does not
+  count, since under svarabritta nearly every line fits that way. Lines with no
+  syllables (`""`, `"।"`) fit every pattern, so they are left out and listed in
+  `skipped`.
+- **alignment** is pooled over the covered lines: word-aligned foot boundaries
+  divided by all foot boundaries. It is not a mean of per-line alignments, which
+  would let one-foot lines (no boundary, so 1.0) outvote the line that misses.
+- **consistency** is coverage times alignment. If the covered lines have no foot
+  boundary at all, consistency is coverage alone and the poem is flagged
+  `poem_no_boundary_evidence`.
+
+The pattern with the highest consistency is proposed, and `deviating` lists the lines
+it does not fit — the ones for an annotator to look at first. Below
+`POEM_MIN_CONSISTENCY` (0.5, provisional) the proposal is `none`, as guideline hard
+case 10 asks for free verse. A poem-level proposal never changes a line's own `fits`.
+
+```python
+>>> from chhanda import scan_poem
+>>> line = "আমি তুমি আমি তুমি আমি তুমি আমি"         # constructed, not verse
+>>> poem = scan_poem([line] * 4 + ["আমি তুমি আমি তুমি আমি তুমি"])
+>>> poem.meter, poem.pattern_name, poem.consistency, poem.deviating
+('akkharbritta', 'payar', 0.8, [5])
+>>> scan_poem(["আ" * 16] * 4).meter                   # fits on the count alone
+'none'
+```
+
+Line numbers start at 1, as `line_no` does in the corpus records. Run over
+`corpus/poems.jsonl`, this proposes a pattern for 25 of the 153 poems and `none` for
+the other 128 (median consistency 0.19). That describes what the scanner does, not
+how often it is right: nothing in the corpus is gold yet. Two things push poems
+towards `none` by construction: `PATTERNS` has no tripadi or longer forms, and a line
+ending in a short final foot is not counted as covered.
 
 ## Rhyme
 
@@ -120,8 +160,9 @@ chhanda/syllable.py   units -> spoken syllables; schwa deletion and conjunct spl
 chhanda/meters.py     matra values, foot fitting, word-boundary alignment
 chhanda/rhyme.py      phonological rhyme keys and scheme labelling
 chhanda/scan.py       scan() and to_annotation()
+chhanda/poem.py       scan_poem(): one meter proposal per poem
 corpus/               Wikisource fetcher, pilot builder, Hub sync
-tests/                49 tests
+tests/                74 tests
 ```
 
 No test asserts the "correct" meter of a canonical poem. Until the guideline is signed
