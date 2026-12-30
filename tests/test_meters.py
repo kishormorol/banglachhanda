@@ -150,3 +150,29 @@ def test_annotation_exposes_alignment_and_weakness():
     record = to_annotation("আমাদের ছোট নদী চলে বাঁকে বাঁকে")
     assert record["meter"]["alignment"] is not None
     assert record["meter"]["weak"] in (True, False)
+
+
+def test_diphthong_is_not_flagged_when_the_line_fits_exactly():
+    # Fourteen open syllables fit payar exactly with the diphthong as one.
+    result = scan("কৈ" + " কা" * 13)
+    assert result.best is not None and result.best.exact
+    assert "diphthong_foot_check" not in result.flags
+
+
+def test_diphthong_is_flagged_when_no_fit_is_exact():
+    for line in ("কৌ কা কা", "ঔ কা কা"):
+        result = scan(line)
+        assert result.best is None or not result.best.exact
+        assert result.syllables[0].flags == ["diphthong_foot_check"]
+        assert all(not s.flags for s in result.syllables[1:])
+
+
+def test_line_without_a_diphthong_is_never_flagged_for_one():
+    result = scan("কা কা কা")
+    assert result.best is None or not result.best.exact
+    assert "diphthong_foot_check" not in result.flags
+
+
+def test_annotation_record_carries_the_diphthong_flag():
+    record = to_annotation("কৌ কা কা")
+    assert record["syllables"][0]["flags"] == ["diphthong_foot_check"]

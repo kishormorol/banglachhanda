@@ -18,7 +18,10 @@ from .meters import (
     matra_sequence,
     total_matra,
 )
+from .script import DIPHTHONG_SIGNS, DIPHTHONG_VOWELS
 from .syllable import Syllable, syllabify
+
+DIPHTHONG_FLAG = "diphthong_foot_check"
 
 
 @dataclass
@@ -76,9 +79,25 @@ class Scansion:
         return head
 
 
+def _flag_diphthongs(syllables: list[Syllable], fits: list[FootFit]) -> None:
+    """Guideline hard case 6: a diphthong is one syllable by default, and a
+    line where that leaves the feet not fitting is evidence for the opposite
+    rule. So the flag depends on the whole line: it is set on the diphthong
+    syllables only when the best fit is missing or not exact.
+    """
+    if fits and fits[0].exact:
+        return
+    for s in syllables:
+        is_diphthong = s.nucleus in DIPHTHONG_SIGNS or s.nucleus in DIPHTHONG_VOWELS
+        if is_diphthong and DIPHTHONG_FLAG not in s.flags:
+            s.flags.append(DIPHTHONG_FLAG)
+
+
 def scan(text: str) -> Scansion:
     syllables = syllabify(text)
-    return Scansion(text=text, syllables=syllables, fits=candidate_fits(syllables))
+    fits = candidate_fits(syllables)
+    _flag_diphthongs(syllables, fits)
+    return Scansion(text=text, syllables=syllables, fits=fits)
 
 
 def to_annotation(

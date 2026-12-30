@@ -125,3 +125,39 @@ def test_spans_are_ordered_and_within_text():
     assert syls[0].start >= 0
     assert all(a.start <= b.start for a, b in zip(syls, syls[1:]))
     assert syls[-1].end <= len(text)
+
+
+def test_shipped_final_schwa_lexicon_is_empty():
+    from chhanda import syllable
+
+    assert syllable.load_final_schwa_lexicon() == frozenset()
+    assert syllable.FINAL_SCHWA_KEPT == frozenset()
+
+
+def test_word_in_lexicon_keeps_its_final_vowel_and_is_flagged(monkeypatch):
+    from chhanda import syllable
+
+    before = syllabify("ছোট")
+    assert [s.type for s in before] == ["closed"]
+    assert all("final_schwa_kept_lexicon" not in s.flags for s in before)
+
+    monkeypatch.setattr(syllable, "FINAL_SCHWA_KEPT", frozenset({"ছোট"}))
+    after = syllabify("ছোট")
+    assert [s.type for s in after] == ["open", "open"]
+    assert after[-1].flags == ["final_schwa_kept_lexicon"]
+    # Only the listed word changes.
+    assert [s.type for s in syllabify("মানুষ")] == ["open", "closed"]
+    assert len(syllabify("কমল")) == 2
+
+
+def test_lexicon_entries_must_name_their_source():
+    import pytest
+
+    from chhanda.syllable import parse_final_schwa_lexicon
+
+    text = "# comment\n\nছোট\tsome-poem-001\t3\n"
+    assert parse_final_schwa_lexicon(text) == {"ছোট": ("some-poem-001", 3)}
+    with pytest.raises(ValueError):
+        parse_final_schwa_lexicon("ছোট\n")
+    with pytest.raises(ValueError):
+        parse_final_schwa_lexicon("ছোট\t\t3\n")

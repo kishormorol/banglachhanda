@@ -1,0 +1,12 @@
+# Final-schwa exception lexicon: words whose final inherent vowel is kept
+# although the general rule would delete it.
+#
+# Entries come from adjudicated annotation only. Do not add a word from your
+# own knowledge of Bangla; see the "Known limitations" section of the README.
+#
+# Format: one entry per line, three tab-separated fields
+#   word<TAB>poem_id<TAB>line_no
+# where poem_id and line_no name the annotated record that showed the word.
+# Lines starting with "#" and blank lines are ignored.
+#
+# This file is shipped empty.

@@ -15,7 +15,9 @@ carrying flags is a syllable to put in front of an annotator.
 """
 from __future__ import annotations
 
+import unicodedata
 from dataclasses import dataclass, field
+from importlib import resources
 
 from .script import (
     INHERENT,
@@ -29,6 +31,42 @@ from .script import (
 # next syllable and the rest close the previous one. R-phala is the exception:
 # `আক্রমণ` is said a-kro-mon, not ak-ro-mon, so the র stays in the onset.
 NO_SPLIT_BEFORE = {"র"}
+
+FINAL_SCHWA_LEXICON = "final_schwa_kept.txt"
+
+
+def parse_final_schwa_lexicon(text: str) -> dict[str, tuple[str, int]]:
+    """Parse the exception lexicon: word -> (poem_id, line_no) of its source.
+
+    Every entry must name the annotated record that showed it, so a line
+    without all three fields is an error rather than something to skip.
+    """
+    entries: dict[str, tuple[str, int]] = {}
+    for n, line in enumerate(text.splitlines(), 1):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        fields = line.rstrip("\n").split("\t")
+        if len(fields) != 3 or not all(f.strip() for f in fields):
+            raise ValueError(
+                f"{FINAL_SCHWA_LEXICON}:{n}: expected word<TAB>poem_id<TAB>line_no"
+            )
+        word, poem_id, line_no = (f.strip() for f in fields)
+        entries[unicodedata.normalize("NFC", word)] = (poem_id, int(line_no))
+    return entries
+
+
+def load_final_schwa_lexicon() -> frozenset[str]:
+    text = (
+        resources.files("chhanda")
+        .joinpath("data", FINAL_SCHWA_LEXICON)
+        .read_text(encoding="utf-8")
+    )
+    return frozenset(parse_final_schwa_lexicon(text))
+
+
+# Words whose final inherent vowel is kept against the general rule. Filled
+# from adjudicated annotation only, and shipped empty until there is some.
+FINAL_SCHWA_KEPT: frozenset[str] = load_final_schwa_lexicon()
 
 
 @dataclass
@@ -56,12 +94,17 @@ class Syllable:
         return f"<{''.join(self.onset)}{self.nucleus or ''}{''.join(self.coda)} {self.type}>"
 
 
-def _delete_final_schwa(units: list[Unit]) -> tuple[bool, list[str]]:
+def _delete_final_schwa(
+    units: list[Unit], word: str | None = None
+) -> tuple[bool, list[str]]:
     """Does this word's final inherent vowel drop?
 
     It usually does — `মানুষ` is ma-nush, not ma-nu-sho. It is kept after a
     conjunct, because dropping it would leave a cluster the language will not
     end a word on: `শব্দ` stays shob-do.
+
+    A word listed in the exception lexicon keeps it too, and is flagged so
+    that lexicon decisions stay visible to reviewers.
     """
     last = units[-1]
     if not last.inherent:
@@ -71,6 +114,8 @@ def _delete_final_schwa(units: list[Unit]) -> tuple[bool, list[str]]:
         return False, ["final_schwa_kept_monosyllable"]
     if last.conjunct:
         return False, ["final_schwa_kept_after_conjunct"]
+    if word is not None and unicodedata.normalize("NFC", word) in FINAL_SCHWA_KEPT:
+        return False, ["final_schwa_kept_lexicon"]
     return True, []
 
 
@@ -95,7 +140,9 @@ def _delete_medial_schwa(units: list[Unit], idx: int) -> tuple[bool, list[str]]:
     return True, []
 
 
-def syllabify_word(units: list[Unit], word_index: int = 0) -> list[Syllable]:
+def syllabify_word(
+    units: list[Unit], word_index: int = 0, word: str | None = None
+) -> list[Syllable]:
     if not units:
         return []
 
@@ -107,7 +154,7 @@ def syllabify_word(units: list[Unit], word_index: int = 0) -> list[Syllable]:
         if unit.nucleus is None:
             keep.append(False)          # a visible hasant: no vowel to start with
         elif i == len(units) - 1:
-            drop, flags = _delete_final_schwa(units)
+            drop, flags = _delete_final_schwa(units, word)
             keep.append(not drop)
         else:
             drop, flags = _delete_medial_schwa(units, i)
@@ -184,5 +231,5 @@ def syllabify(text: str) -> list[Syllable]:
     out: list[Syllable] = []
     words: list[Word] = parse_line(text)
     for w_i, word in enumerate(words):
-        out.extend(syllabify_word(word.units, word_index=w_i))
+        out.extend(syllabify_word(word.units, word_index=w_i, word=word.text))
     return out
