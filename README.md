@@ -130,6 +130,15 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 
 Requires Python 3.10+ (uses `X | None` annotations). No runtime dependencies.
 
+Use `chhanda` or `python -m chhanda` in the activated environment. With no
+argument, the scanner reads one non-empty line at a time from standard input.
+Add `--json` for one annotation per line.
+
+```sh
+chhanda "শব্দ"
+python -m chhanda --json < lines.txt
+```
+
 Contributing: read [CONTRIBUTING.md](CONTRIBUTING.md), the [AI policy](AI_POLICY.md) and the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Corpus
