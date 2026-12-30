@@ -95,7 +95,7 @@ hear. Structure is annotated; matra is computed.
 ## Flags
 
 The scanner marks what it is unsure about instead of guessing. Counts across the
-316 pilot lines (recomputed with the current scanner, 9 Dec 2026):
+316 pilot lines (recomputed with the current scanner, 30 Dec 2026):
 
 | Flag | Lines | Meaning |
 | --- | --- | --- |
@@ -104,6 +104,7 @@ The scanner marks what it is unsure about instead of guessing. Counts across the
 | `phala_kept_in_onset` | 67 | r-phala held in the onset: `আক্রমণ` is a-kro-mon |
 | `final_schwa_kept_after_conjunct` | 59 | `শব্দ` stays shob-do rather than becoming shobd |
 | `y_phala_gemination_check` | 30 | y-phala may geminate; a human decides |
+| `diphthong_foot_check` | 3 | a diphthong (ঐ ঔ ৈ ৌ) counted as one syllable in a line with no exact fit |
 
 Per poet the review rate barely moves — 81% for Jibanananda, 79% for Tagore — so
 the rules are not simply falling over on modern verse.
